@@ -20,12 +20,20 @@ FROM base AS builder
 RUN apk add --no-cache gcc \
     musl-dev \
     postgresql-dev
-#RUN poetry install --no-root --only main
+RUN poetry install --no-root --only main
 
-#FROM base AS runtime
-#COPY --from=builder /app/.venv /app/.venv
-#ENV PATH="/app/.venv/bin:$PATH"
-# COPY ./app .
-#USER appuser
+
+FROM builder AS dev 
+RUN poetry install --no-root --with dev --no-cache
+
+FROM base AS runtime
+COPY --from=builder /app/.venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
+
+USER appuser 
+
+FROM base AS production 
+COPY ./app ./app
+
 
 
