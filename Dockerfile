@@ -14,7 +14,7 @@ RUN apk add --no-cache curl libpq \
 RUN curl -sSL https://install.python-poetry.org |  python3 -
 RUN ln -s /opt/poetry/bin/poetry /usr/local/bin/poetry
 # ENV PATH="$PATH:${POETRY_HOME}/bin"
-#COPY pyproject.toml poetry.lock ./
+COPY pyproject.toml poetry.lock ./
 
 FROM base AS builder
 RUN apk add --no-cache gcc \

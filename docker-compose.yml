@@ -46,6 +46,18 @@ services:
       database:
         condition: service_healthy
 
+  migrate:
+    profiles:
+      - "migrate"
+    extends: backend
+    build: 
+      context: .
+      target: builder
+    container_name: bookshop-migrate
+    environment: 
+      TESTING: 1
+    command: "poetry run alembic --config /app/app/alembic.ini ${COMMAND}"
+
 volumes:
   postgres_data:
 

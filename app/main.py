@@ -1,6 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.database import get_db
+from app.models.book import Book
+from sqlalchemy import select 
 
 app = FastAPI()
 
@@ -13,11 +17,7 @@ def health():
     return {"status": "ok"}
 
 @app.get("/books")
-async def get_books():
-    conn = psycopg2.connect("host=database dbname=bookshop user=user password=12345678")
-    cur = conn.cursor(cursor_factory=RealDictCursor)
-    cur.execute("SELECT * FROM catalog.books limit 10;")
-    books = cur.fetchall()
-    cur.close()
-    conn.close()
-    return books
+async def get_books(database: AsyncSession = Depends(get_db()),page: int=0):
+    query = select(Book).limit(10).offset(page * 10)
+    books = await database.scalars(query)
+    return books.all()
